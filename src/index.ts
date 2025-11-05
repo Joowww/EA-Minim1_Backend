@@ -1,24 +1,33 @@
 import express from 'express';
 import mongoose from "mongoose";
 import cors from 'cors'; 
-import userRoutes from './routes/userRoutes'; 
+import dotenv from 'dotenv';
+
+import swaggerSpec from './config/swagger'; 
 import swaggerUi from 'swagger-ui-express';
-import swaggerSpec from './config/swagger';
+import { setupSwagger } from './config/swagger';
+
+import userRoutes from './routes/userRoutes'; 
 import eventRoutes from './routes/eventRoutes';
 import businessRoutes from './routes/businessRoutes';
+import ratingRoutes from './routes/ratingRoutes';
+
 import User from './models/user';
 
+dotenv.config();
+
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
+// CONEXIÓN A MONGODB
 mongoose.connect('mongodb://localhost:27017/NIGHTUP_BBDD')
   .then(async () => {
     console.log('SUCCESSFUL CONNECTION TO MONGODB DATABASE');
 
+    // Crear admins si no existen
     const initialAdmins = [
       {
         username: 'JoelMoreno',
@@ -60,15 +69,30 @@ mongoose.connect('mongodb://localhost:27017/NIGHTUP_BBDD')
       }
     }
 
+    //REGISTRAR RUTAS ANTES DE INICIAR EL SERVIDOR
+    app.use('/api/user', userRoutes);
+    app.use('/api/event', eventRoutes);
+    app.use('/api/business', businessRoutes);
+    app.use('/api/rating', ratingRoutes);
+    console.log('All routes registered');
+
+    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    console.log('Swagger configured');
+
+    app.get('/api/rating/test', (req, res) => {
+      res.json({ message: 'Ratings API is working!', timestamp: new Date() });
+    });
+
+    app.get('/api/test', (req, res) => {
+      res.json({ message: 'API is working!', allRoutes: ['/api/user', '/api/event', '/api/business', '/api/rating'] });
+    });
+
     app.listen(PORT, () => {
       console.log(`SERVER URL http://localhost:${PORT}`);
       console.log(`Swagger docs at http://localhost:${PORT}/api-docs`);
+      console.log('Server is running!');
     });
   })
   .catch(err => {
     console.error('DATABASE CONNECTION ERROR', err);
   });
-
-app.use('/api/user', userRoutes);
-app.use('/api/event', eventRoutes);
-app.use('/api/business', businessRoutes);

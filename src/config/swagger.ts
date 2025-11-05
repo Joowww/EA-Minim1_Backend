@@ -1,4 +1,6 @@
-import swaggerJSDoc, { Options } from 'swagger-jsdoc';
+import swaggerJSDoc from 'swagger-jsdoc';
+import swaggerUi from 'swagger-ui-express';
+import { Application } from 'express';
 
 const options: swaggerJSDoc.Options = {
   definition: {
@@ -6,7 +8,7 @@ const options: swaggerJSDoc.Options = {
     info: {
       title: 'RESTful API with Node, Express, TypeScript and MongoDB',
       version: '1.0.0',
-      description: 'API documentation for Users, Events and Business management',
+      description: 'API documentation for Users, Events, Business and Ratings management',
     },
     servers: [
       {
@@ -41,16 +43,27 @@ const options: swaggerJSDoc.Options = {
       {
         name: 'Administration - Business',
         description: 'Admin and manager business management endpoints'
+      },
+      {
+        name: 'Ratings',
+        description: 'Event ratings system endpoints'
       }
     ],
   },
   apis: [
     './src/routes/userRoutes.ts',
-    './src/routes/eventRoutes.ts',
-    './src/routes/businessRoutes.ts'
+    './src/routes/eventRoutes.ts', 
+    './src/routes/businessRoutes.ts',
+    './src/routes/ratingRoutes.ts',
+    'src/routes/ratingRoutes.ts'
   ],
 };
 
 const swaggerSpec = swaggerJSDoc(options);
 
 export default swaggerSpec;
+
+export function setupSwagger(app: Application): void {
+    console.log('Setting up Swagger');
+    app.use('/Swagger', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}

@@ -1,31 +1,47 @@
-# EA_SEMINARIO_5 - API
+# EA-MINIMO_1 - BACKEND
 
-Este proyecto es una API desarrollada en **Node.js + TypeScript** que utiliza **MongoDB** como base de datos.  
-Sigue los pasos a continuación para instalar y ejecutar el proyecto en tu entorno local.
 
-## Pasos de instalación y ejecución
+Este proyecto es el backend Minimo 1 desarrollada en **Node.js + TypeScript** que utiliza **MongoDB** como base de datos.
 
-  1. "git init" (también se pede hacer con el fork, que es mas simple, como en clase)
 
-  2. "git clone <<url_repo>>" en el directorio
+## Nuevas Funcionalidades - Sistema de Valoraciones
 
-  3. Entrar en el directorio del proyecto cd << url directorio de EA_SEMINARIO_5 >> (también se puede utilizar el terminal de visual code)
+Se ha implementado un sistema de valoraciones que permite a los usuarios puntuar eventos con una puntuación de 1 a 5 estrellas y opcionalmente añadir un comentario.
 
-  4. Quitar la carpeta ".git" que vienen por defecto
+### Características:
 
-  5. "npm install" (instala todas las dependencias que se incluyen en package.json)
+- Los usuarios pueden crear, ver, actualizar y eliminar sus valoraciones
+- Cada valoración está asociada a un evento y a un usuario
+- Se impide que un usuario valore el mismo evento más de una vez
+- Endpoints para obtener estadísticas de valoraciones por evento
+- Listado paginado de valoraciones con capacidad de búsqueda
+- Sistema simple sin requerir autenticación JWT
 
-  6. Asegurarse de ejecutar mongoDB para la conexión a la base de datos "mongod" en un terminal nuevo, a parte.
+### Endpoints principales:
 
-  7. AHORA YA PODEMOS EJECUTAR LOS SCRIPTS DEL PROYECTO: "npm run dev" = nodemon sobre typescript y "npm start" = ejecutar index.ts
+- `POST /api/rating` - Crear una valoración
+- `GET /api/rating` - Listar valoraciones (con paginación y búsqueda)
+- `GET /api/rating/:id` - Obtener una valoración por ID
+- `PATCH /api/rating/:id` - Actualizar una valoración
+- `DELETE /api/rating/:id` - Eliminar una valoración
+- `GET /api/rating/event/:eventId/stats` - Estadísticas de un evento
+- `GET /api/rating/event/:eventId` - Todas las valoraciones de un evento
+- `GET /api/rating/user/:userId/event/:eventId` - Valoración específica de usuario
 
-  8. Abrir una pestaña de navegador y poner "localhost:3000/api-docs"
+### Ejemplo de uso:
 
-¡YA PODÉIS DISFRUTAR DE LA API!
+```json
+// Crear valoración
+POST /api/rating
+{
+  "event": "507f1f77bcf86cd799439011",
+  "user": "507f1f77bcf86cd799439022", 
+  "score": 5,
+  "comment": "¡Evento increíble!"
+}
 
-## REFERENCIAS 
--ChatGPT, Github Copilot.
--https://expressjs.com/es/5x/api.html
--https://expressjs.com/en/resources/middleware/cors.html
--https://mongoosejs.com/docs/    &    https://mongoosejs.com/docs/api/mongoose.html
--https://support.smartbear.com/api-hub/design/docs/en/get-started/openapi-3-0-tutorial.html
+// Obtener estadísticas
+GET /api/rating/event/507f1f77bcf86cd799439011/stats
+// Respuesta: {"average": 4.5, "count": 10}
+
+Me he quedado sin tiempo para comprovar las rutas
